@@ -10,11 +10,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Data\discounts.json~RFffdecbd.TMP" />
-    <None Remove="Protos\protobuf.proto" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Calzolari.Grpc.AspNetCore.Validation" Version="8.2.0" />
     <PackageReference Include="Google.Api.CommonProtos" Version="2.15.0" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.64.0" />
@@ -31,10 +26,6 @@
 
   <ItemGroup>
     <Protobuf Include="Protos\protobuf.proto" GrpcServices="Server" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Data\Migrations\" />
   </ItemGroup>
 
   <ItemGroup>
