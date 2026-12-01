@@ -1,0 +1,17 @@
+﻿global using Testcontainers.PostgreSql;
+global using FluentAssertions;
+global using Xunit;
+global using Moq;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.Hosting;
+global using Newtonsoft.Json;
+global using System.Net;
+global using System.Text;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.AspNetCore.Mvc.Testing;
+global using Discount.API.Data;
+global using Microsoft.Extensions.DependencyInjection.Extensions;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Infrastructure;
+global using Microsoft.Data.Sqlite;

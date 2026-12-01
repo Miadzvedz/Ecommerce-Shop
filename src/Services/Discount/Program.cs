@@ -32,3 +32,6 @@ app.MapGet("/", () => "Communication with gRPC endpoints must be made through a 
 app.MapGrpcHealthChecksService();
 
 app.Run();
+
+
+public partial class Program { } // Expose access for use with WebApplicationFactory<T>
