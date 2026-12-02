@@ -15,3 +15,5 @@ global using Microsoft.Extensions.DependencyInjection.Extensions;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Infrastructure;
 global using Microsoft.Data.Sqlite;
+global using Discount.API.Protos;
+global using Grpc.Net.Client;

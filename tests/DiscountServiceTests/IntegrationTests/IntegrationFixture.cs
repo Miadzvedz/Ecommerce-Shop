@@ -77,16 +77,21 @@ public class IntegrationFixtureCollection : ICollectionFixture<IntegrationFixtur
 }
 
 [Collection(nameof(IntegrationFixtureCollection))]
-public class IntegrationTest(IntegrationFixture integrationFixture) : IAsyncLifetime
+public abstract class IntegrationTest : IAsyncLifetime
 {
-    public IntegrationFixture IntegrationFixture { get; } = integrationFixture;
-    public HttpClient Client => IntegrationFixture.Client;
+    protected readonly IntegrationFixture Fixture;
+    protected HttpClient Client => Fixture.Client;
     public required IServiceScope Scope { get; set; }
-    public IServiceProvider Services => Scope.ServiceProvider;
+    protected IServiceProvider Services => Scope.ServiceProvider;
+
+    protected IntegrationTest(IntegrationFixture fixture)
+    {
+        Fixture = fixture;
+    }
 
     public Task InitializeAsync()
     {
-        Scope = IntegrationFixture.App.Services.CreateScope();
+        Scope = Fixture.App.Services.CreateScope();
         return Task.CompletedTask;
     }
 
