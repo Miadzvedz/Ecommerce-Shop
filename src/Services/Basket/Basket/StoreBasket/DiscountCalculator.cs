@@ -1,4 +1,6 @@
-﻿namespace Basket.API.Basket.StoreBasket;
+﻿using Discount.Contracts;
+
+namespace Basket.API.Basket.StoreBasket;
 
 public class DiscountCalculator : IDiscountCalculator
 {

@@ -24,6 +24,5 @@ global using FluentValidation.Results;
 global using Basket.API.Data;
 global using Discount.API.Protos;
 global using Grpc.Core;
-global using static Discount.Contracts.Interfaces.IBatchDiscountReader;
 global using Discount.Contracts.Interfaces;
-
+global using Discount.Contracts;
