@@ -25,11 +25,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos\protobuf.proto" GrpcServices="Server" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\BuildingBlocks\BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\Contracts\Discount.Contracts\Discount.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

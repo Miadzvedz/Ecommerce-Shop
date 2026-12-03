@@ -3,9 +3,8 @@
 public class IntegrationFixture : IAsyncLifetime
 {
     private readonly SqliteConnection _connection = default!;
-    public required HttpClient Client { get; set; }
+    public required DiscountProtoService.DiscountProtoServiceClient Client { get; set; }
     public required MockApp App { get; set; }
-    public IServiceProvider Services => App.Services;
 
 
     public IntegrationFixture()
@@ -18,9 +17,15 @@ public class IntegrationFixture : IAsyncLifetime
         await _connection.OpenAsync();
 
         App = new MockApp(_connection);
-        Client = App.CreateClient();
 
-        //create table
+        //create grpc client
+        HttpClient сlient = App.CreateClient();
+        Uri baseAdress = сlient.BaseAddress!;
+        GrpcChannelOptions options = new GrpcChannelOptions() { HttpClient = сlient };
+        GrpcChannel channel = GrpcChannel.ForAddress(baseAdress, options);
+        Client = new DiscountProtoService.DiscountProtoServiceClient(channel);
+
+        //create table in db for tests
         using IServiceScope scope = App.Services.CreateScope();
         DiscountContext db = scope.ServiceProvider.GetRequiredService<DiscountContext>();
         await db.Database.EnsureCreatedAsync();
@@ -80,19 +85,20 @@ public class IntegrationFixtureCollection : ICollectionFixture<IntegrationFixtur
 public abstract class IntegrationTest : IAsyncLifetime
 {
     protected readonly IntegrationFixture Fixture;
-    protected HttpClient Client => Fixture.Client;
-    public required IServiceScope Scope { get; set; }
+    protected DiscountProtoService.DiscountProtoServiceClient Client => Fixture.Client;
     protected IServiceProvider Services => Scope.ServiceProvider;
+    protected IServiceScope Scope { get; private set; } = default!;
+    protected DiscountContext DbContext => Services.GetRequiredService<DiscountContext>();
 
     protected IntegrationTest(IntegrationFixture fixture)
     {
         Fixture = fixture;
     }
 
-    public Task InitializeAsync()
+    public async Task InitializeAsync()
     {
+        await Fixture.ResetDatabaseAsync();
         Scope = Fixture.App.Services.CreateScope();
-        return Task.CompletedTask;
     }
 
     public Task DisposeAsync()

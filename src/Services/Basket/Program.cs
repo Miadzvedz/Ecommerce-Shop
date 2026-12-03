@@ -69,7 +69,7 @@ builder.Services.AddGrpcClient<DiscountProtoService.DiscountProtoServiceClient>(
     return handler;
 });
 
-builder.Services.AddScoped<IDiscountClient, DiscountClient>();
+builder.Services.AddScoped<IBatchDiscountReader, DiscountClient>();
 builder.Services.AddScoped<IDiscountCalculator, DiscountCalculator>();
 
 builder.Services.AddHealthChecks()

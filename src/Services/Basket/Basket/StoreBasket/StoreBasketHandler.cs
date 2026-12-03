@@ -24,7 +24,7 @@ public class StoreBasketCommandHandler : AbstractValidator<StoreBasketCommand>
 
 internal class StoreBasketHandler(
     IBasketRepository repository,
-    IDiscountClient discountClient,
+    IBatchDiscountReader discountClient,
     IDiscountCalculator discountCalculator) 
     : ICommandHandler<StoreBasketCommand, StoreBasketResult>
 {
