@@ -31,7 +31,6 @@
 	
   <ItemGroup>
     <ProjectReference Include="..\..\BuildingBlocks\BuildingBlocks.csproj" />
-    <ProjectReference Include="..\Basket\Basket.API.csproj" />
   </ItemGroup>
 
 </Project>
