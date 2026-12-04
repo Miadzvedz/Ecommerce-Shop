@@ -40,6 +40,7 @@ jobs:
             - 'src/Services/Catalog/**'
             - 'tests/CatalogServiceTests/**'
           basket:
+            - 'src/Contracts/Discount.Contracts/**'
             - 'src/BuildingBlocks/**'
             - 'src/Services/Basket/**'
             - 'tests/BasketServiceTests/**'
@@ -107,9 +108,11 @@ jobs:
             - 'src/BuildingBlocks/**'
             - 'src/Services/Catalog/**'
           basket:
+            - 'src/Contracts/Discount.Contracts/**'
             - 'src/BuildingBlocks/**'
             - 'src/Services/Basket/**'
           discount:
+            - 'src/Contracts/Discount.Contracts/**'
             - 'src/BuildingBlocks/**'
             - 'src/Services/Discount/**'
 
