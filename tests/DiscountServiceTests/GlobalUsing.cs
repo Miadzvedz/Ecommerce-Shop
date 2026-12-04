@@ -17,3 +17,5 @@ global using Microsoft.EntityFrameworkCore.Infrastructure;
 global using Microsoft.Data.Sqlite;
 global using Discount.API.Protos;
 global using Grpc.Net.Client;
+global using DiscountModel = Discount.API.Models.Discount;
+global using Grpc.Core;
