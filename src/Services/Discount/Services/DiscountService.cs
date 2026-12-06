@@ -27,7 +27,7 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         Guid id = Guid.Parse(request.ProductId);
 
         Models.Discount discount = await dbContext.
-            Discounts.FirstOrDefaultAsync(c => c.ProductId == id)
+            Discounts.FirstOrDefaultAsync(c => c.ProductId == id, context.CancellationToken)
             ?? Models.Discount.NoDiscount();
 
         logger.LogInformation($"Discount has been obtained for the Id: {discount.Id}, ProductName: {discount.ProductName}");
@@ -40,7 +40,7 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         Models.Discount discount = request.Discount.Adapt<Models.Discount>();
 
         Models.Discount discountFromDb = dbContext.Discounts.Add(discount).Entity;
-        await dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync(context.CancellationToken);
          
         logger.LogInformation($"Discount is success created. ProductName : {discountFromDb.ProductName}");
 
@@ -53,7 +53,7 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
     {
         Guid id = Guid.Parse(request.ProductId);
 
-        Models.Discount? discount = await dbContext.Discounts.FirstOrDefaultAsync(c => c.ProductId == id);
+        Models.Discount? discount = await dbContext.Discounts.FirstOrDefaultAsync(c => c.ProductId == id, context.CancellationToken);
 
         if (discount is null)
         {
@@ -63,7 +63,7 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         }
 
         dbContext.Discounts.Remove(discount);
-        bool isSuccess = await dbContext.SaveChangesAsync() > 0;
+        bool isSuccess = await dbContext.SaveChangesAsync(context.CancellationToken) > 0;
 
         logger.LogInformation("Discount is {status} deleted. ProductName : {productName}",
             isSuccess ? "successfully" : "unsuccessfully",
@@ -77,7 +77,7 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         Models.Discount discount = request.Discount.Adapt<Models.Discount>();
 
         Models.Discount discountFromDb = dbContext.Discounts.Update(discount).Entity;
-        await dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync(context.CancellationToken);
 
         logger.LogInformation($"Discount is success updated. ProductName : {discountFromDb.ProductName}");
 
