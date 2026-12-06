@@ -1,6 +1,4 @@
-﻿using Discount.API.Models;
-
-namespace Discount.API.Services;
+﻿namespace Discount.API.Services;
 
 
 public class DiscountService(DiscountContext dbContext, ILogger<DiscountService> logger) 
@@ -12,9 +10,14 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
             .Select(Guid.Parse)
             .ToList();
 
-        List<Models.Discount> discounts = await dbContext.Discounts
+        List<Models.Discount> foundDiscounts = await dbContext.Discounts
             .Where(x => productGuids.Contains(x.ProductId))
             .ToListAsync(context.CancellationToken);
+
+        List<Models.Discount> discounts = productGuids
+            .Select(id => foundDiscounts
+            .FirstOrDefault(d => d.ProductId == id) ?? Models.Discount.NoDiscount(id))
+            .ToList();
 
         GetDiscountsResponse response = new GetDiscountsResponse();
         response.Discounts.AddRange(discounts.Adapt<List<DiscountModel>>());
@@ -22,9 +25,7 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         foreach (var discount in response.Discounts)
         {
             logger.LogInformation(
-                "Discount has been obtained for the Id: {Id}, ProductName: {ProductName}",
-                discount.Id,
-                discount.ProductName);
+                "Discount has been obtained for the Id: {Id}", discount.Id);
         }
 
         return response;
@@ -36,9 +37,9 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
 
         Models.Discount discount = await dbContext.
             Discounts.FirstOrDefaultAsync(c => c.ProductId == id, context.CancellationToken)
-            ?? Models.Discount.NoDiscount();
+            ?? Models.Discount.NoDiscount(id);
 
-        logger.LogInformation($"Discount has been obtained for the Id: {discount.Id}, ProductName: {discount.ProductName}");
+        logger.LogInformation($"Discount has been obtained for the Id: {discount.Id}");
 
         return discount.Adapt<DiscountModel>();
     }

@@ -44,11 +44,13 @@ public class GetDiscountTests(IntegrationFixture fixture) : IntegrationTest(fixt
     public async Task GetDiscount_ReturnNoDiscount_WhenDiscountNotFound()
     {
         // Arrange
-        var noDiscount = DiscountModel.NoDiscount();
+        Guid productId = Guid.NewGuid();
+
+        var noDiscount = DiscountModel.NoDiscount(productId);
 
         var request = new GetDiscountRequest()
         {
-            ProductId = Guid.NewGuid().ToString(),
+            ProductId = productId.ToString(),
         };
 
         //Act
@@ -58,6 +60,6 @@ public class GetDiscountTests(IntegrationFixture fixture) : IntegrationTest(fixt
 
         //Assert
         Assert.Equal(StatusCode.OK, status.StatusCode);
-        Assert.Equal(noDiscount.Description, response.Description);
+        Assert.Equal(noDiscount.ProductId.ToString(), response.ProductId);
     }
 }

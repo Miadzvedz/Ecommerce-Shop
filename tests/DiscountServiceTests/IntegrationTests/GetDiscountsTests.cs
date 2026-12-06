@@ -65,13 +65,19 @@ public class GetDiscountsTests(IntegrationFixture fixture) : IntegrationTest(fix
     public async Task GetDiscounts_ReturnNoDiscount_WhenDiscountNotFound()
     {
         // Arrange
+        Guid[] guids = { Guid.NewGuid(), Guid.NewGuid() };
+
         var request = new GetDiscountsRequest()
         {
-            ProductIds = { new List<string>() 
-            { 
-                Guid.NewGuid().ToString(),
-                Guid.NewGuid().ToString() 
-            } }
+            ProductIds = { new List<string>() {
+                guids[0].ToString(),
+                guids[1].ToString() }}
+        };
+
+        var noDiscountList = new List<DiscountModel>() 
+        {
+            DiscountModel.NoDiscount(guids[0]),
+            DiscountModel.NoDiscount(guids[1]),
         };
 
         //Act
@@ -82,18 +88,14 @@ public class GetDiscountsTests(IntegrationFixture fixture) : IntegrationTest(fix
         //Assert
         Assert.NotNull(response);
         Assert.Equal(StatusCode.OK, status.StatusCode);
-        Assert.Equal(discountList.Count, response.Discounts.Count);
 
         var responseDictionry = response.Discounts.ToDictionary(x => x.ProductId);
 
-        foreach (var discount in discountList)
+        foreach (var discount in noDiscountList)
         {
             var actual = Assert.Contains(discount.ProductId.ToString(), responseDictionry);
 
-            Assert.Equal(discount.ProductName, actual.ProductName);
             Assert.Equal(discount.Description, actual.Description);
-            Assert.Equal(discount.Percentage, actual.Percentage);
-            Assert.Equal(discount.MinimumQuantity, actual.MinimumQuantity);
         }
     }
 

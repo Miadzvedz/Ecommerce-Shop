@@ -10,8 +10,9 @@ public class Discount
     public int MinimumQuantity { get; set; } = 0;
 
 
-    public static Discount NoDiscount() => new()
+    public static Discount NoDiscount(Guid productId) => new()
     {
+        ProductId = productId,
         Description = "No Discount",
     };
 }
