@@ -1,4 +1,6 @@
-﻿namespace Discount.API.Services;
+﻿using Discount.API.Models;
+
+namespace Discount.API.Services;
 
 
 public class DiscountService(DiscountContext dbContext, ILogger<DiscountService> logger) 
@@ -17,7 +19,13 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         GetDiscountsResponse response = new GetDiscountsResponse();
         response.Discounts.AddRange(discounts.Adapt<List<DiscountModel>>());
 
-        logger.LogInformation("Found {Count} discounts in database", request.ProductIds.Count);
+        foreach (var discount in response.Discounts)
+        {
+            logger.LogInformation(
+                "Discount has been obtained for the Id: {Id}, ProductName: {ProductName}",
+                discount.Id,
+                discount.ProductName);
+        }
 
         return response;
     }
