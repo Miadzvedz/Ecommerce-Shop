@@ -1,8 +1,4 @@
-﻿using BuildingBlocks.Exceptions.Handler;
-using Google.Api;
-using Microsoft.Extensions.Logging.Abstractions;
-
-namespace DiscountServiceTests.IntegrationTests;
+﻿namespace DiscountServiceTests.IntegrationTests;
 
 public class CreateDiscountTests(IntegrationFixture fixture) : IntegrationTest(fixture)
 {
