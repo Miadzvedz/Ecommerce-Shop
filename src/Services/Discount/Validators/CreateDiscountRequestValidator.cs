@@ -8,6 +8,10 @@ public class CreateDiscountRequestValidator : AbstractValidator<CreateDiscountRe
             .NotEmpty()
             .WithMessage("ProductId cannot be empty.");
 
+        RuleFor(x => x.Discount.ProductName)
+            .NotEmpty()
+            .WithMessage("ProductName cannot be empty.");
+
         RuleFor(x => x.Discount.Description)
             .NotEmpty()
             .WithMessage("Description cannot be empty.");
