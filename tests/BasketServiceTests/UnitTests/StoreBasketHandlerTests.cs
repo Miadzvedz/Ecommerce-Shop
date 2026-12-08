@@ -1,15 +1,17 @@
-﻿namespace BasketServiceTests.UnitTests;
+﻿using Discount.Contracts.Interfaces;
+
+namespace BasketServiceTests.UnitTests;
 
 public class StoreBasketHandlerTests
 {
     private readonly Mock<IBasketRepository> _repositoryMock;
-    private readonly Mock<IDiscountClient> _discountClientMock;
+    private readonly Mock<IBatchDiscountReader> _discountBatchMock;
     private readonly Mock<IDiscountCalculator> _discountCalcMock;
 
     public StoreBasketHandlerTests()
     {
         _repositoryMock = new Mock<IBasketRepository>();
-        _discountClientMock = new Mock<IDiscountClient>();
+        _discountBatchMock = new Mock<IBatchDiscountReader>();
         _discountCalcMock = new Mock<IDiscountCalculator>();
     }
 
@@ -26,7 +28,7 @@ public class StoreBasketHandlerTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ShoppingCart(cart.UserId));
 
-        _discountClientMock.Setup(x => x.GetDiscountsAsync(
+        _discountBatchMock.Setup(x => x.GetDiscountsAsync(
                 It.IsAny<List<string>>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<DiscountDto>());
@@ -35,7 +37,7 @@ public class StoreBasketHandlerTests
                It.IsAny<IEnumerable<ShoppingCartItem>>(),
                It.IsAny<IEnumerable<DiscountDto>>()));
 
-        var handler = new StoreBasketHandler(_repositoryMock.Object, _discountClientMock.Object, _discountCalcMock.Object);
+        var handler = new StoreBasketHandler(_repositoryMock.Object, _discountBatchMock.Object, _discountCalcMock.Object);
 
         //Act
         var result = await handler.Handle(command, CancellationToken.None);
