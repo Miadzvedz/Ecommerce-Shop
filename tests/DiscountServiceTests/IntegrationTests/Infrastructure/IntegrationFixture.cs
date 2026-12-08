@@ -25,7 +25,7 @@ public class IntegrationFixture : IAsyncLifetime
         GrpcChannel channel = GrpcChannel.ForAddress(baseAdress, options);
         Client = new DiscountProtoService.DiscountProtoServiceClient(channel);
 
-        //create table in db for tests
+        //create table in db for tests in memory
         using IServiceScope scope = App.Services.CreateScope();
         DiscountContext db = scope.ServiceProvider.GetRequiredService<DiscountContext>();
         await db.Database.EnsureCreatedAsync();

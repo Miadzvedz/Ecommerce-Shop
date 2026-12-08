@@ -5,7 +5,6 @@ public class IntegrationFixture : IAsyncLifetime
     private readonly PostgreSqlContainer _postgreSqlContainer;
     public required HttpClient Client { get; set; }
     public required MockApp App { get; set; }
-    public IServiceProvider Services => App.Services;
 
 
     public IntegrationFixture()
