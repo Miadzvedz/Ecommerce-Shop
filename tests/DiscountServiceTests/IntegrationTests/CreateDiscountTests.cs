@@ -8,7 +8,7 @@ public class CreateDiscountTests(IntegrationFixture fixture) : IntegrationTest(f
         //Arrange
         Guid productId = Guid.NewGuid();
 
-        var discount = new Discount.API.Protos.DiscountModel
+        var discount = new DiscountProtoModel
         {
             ProductId = productId.ToString(),
             ProductName = "LTD M300FM",
@@ -49,7 +49,7 @@ public class CreateDiscountTests(IntegrationFixture fixture) : IntegrationTest(f
     public async Task CreateDiscountTest_InvalidEntity_ShouldThrowInvalidArgument(string productId, string productName, string description, int percentage, int minQuantity)
     {
         //Arrange
-        var discount = new Discount.API.Protos.DiscountModel
+        var discount = new DiscountProtoModel
         {
             ProductId = productId,
             ProductName = productName,

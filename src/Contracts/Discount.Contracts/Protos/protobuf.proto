@@ -1,6 +1,8 @@
 syntax = "proto3";
 
-option csharp_namespace = "Discount.API.Protos";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Discount.Contracts.Protos";
 
 package discount;
 
@@ -9,7 +11,7 @@ service DiscountProtoService {
     rpc GetDiscounts (GetDiscountsRequest) returns (GetDiscountsResponse);
 	rpc GetDiscount (GetDiscountRequest) returns (DiscountModel);
     rpc CreateDiscount (CreateDiscountRequest) returns (DiscountModel);
-    rpc DeleteDiscount (DeleteDiscountRequest) returns (DeleteDiscountResponse);
+    rpc DeleteDiscount (DeleteDiscountRequest) returns (google.protobuf.Empty);
     rpc UpdateDiscount (UpdateDiscountRequest) returns (DiscountModel);
 }
 
@@ -35,10 +37,6 @@ message CreateDiscountRequest{
 
 message UpdateDiscountRequest{
 	DiscountModel discount = 1;
-}
-
-message DeleteDiscountResponse{
-    bool success = 1;
 }
 
 message DiscountModel

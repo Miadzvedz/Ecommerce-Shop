@@ -58,27 +58,16 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         return model;      
     }
 
-    public override async Task<DeleteDiscountResponse> DeleteDiscount(DeleteDiscountRequest request, ServerCallContext context)
+    public override async Task<Empty> DeleteDiscount(DeleteDiscountRequest request, ServerCallContext context)
     {
         Guid id = Guid.Parse(request.ProductId);
 
-        Models.Discount? discount = await dbContext.Discounts.FirstOrDefaultAsync(c => c.ProductId == id, context.CancellationToken);
+        await dbContext.Discounts.DeleteOrThrowAsync(x => x.ProductId == id, context.CancellationToken);
+        await dbContext.SaveChangesAsync(context.CancellationToken);
 
-        if (discount is null)
-        {
-            logger.LogInformation("Discount with Id: {ID} is not found.", request.ProductId);
+        logger.LogInformation("Discount is successfully deleted. ProductName : {productName}", request.ProductId);
 
-            return new DeleteDiscountResponse { Success = false };
-        }
-
-        dbContext.Discounts.Remove(discount);
-        bool isSuccess = await dbContext.SaveChangesAsync(context.CancellationToken) > 0;
-
-        logger.LogInformation("Discount is {status} deleted. ProductName : {productName}",
-            isSuccess ? "successfully" : "unsuccessfully",
-            request.ProductId);
-
-        return new DeleteDiscountResponse { Success = isSuccess };
+        return new Empty();
     }
 
     public override async Task<DiscountModel> UpdateDiscount(UpdateDiscountRequest request, ServerCallContext context)
