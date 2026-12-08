@@ -18,3 +18,4 @@ global using Catalog.API.Products.GetProductById;
 global using Catalog.API.Products.UpdateProduct;
 global using Microsoft.Extensions.DependencyInjection;
 global using MediatR;
+global using CatalogServiceTests.IntegrationTests.Infrastructure;

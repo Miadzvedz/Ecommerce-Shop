@@ -1,28 +1,24 @@
 ﻿namespace DiscountServiceTests.IntegrationTests.Infrastructure;
 
 [Collection(nameof(IntegrationFixtureCollection))]
-public abstract class IntegrationTest : IAsyncLifetime
+public abstract class IntegrationTest(IntegrationFixture fixture) : IAsyncLifetime
 {
-    protected readonly IntegrationFixture Fixture;
-    protected DiscountProtoService.DiscountProtoServiceClient Client => Fixture.Client;
-    protected IServiceProvider Services => Scope.ServiceProvider;
-    protected IServiceScope Scope { get; private set; } = default!;
+    protected DiscountProtoService.DiscountProtoServiceClient Client => fixture.Client;
+    protected IServiceScope? Scope { get; set; }
+    protected IServiceProvider Services => Scope!.ServiceProvider;
     protected DiscountContext DbContext => Services.GetRequiredService<DiscountContext>();
 
-    protected IntegrationTest(IntegrationFixture fixture)
-    {
-        Fixture = fixture;
-    }
+
 
     public async Task InitializeAsync()
     {
-        await Fixture.ResetDatabaseAsync();
-        Scope = Fixture.App.Services.CreateScope();
+        await fixture.ResetDatabaseAsync();
+        Scope = fixture.App.Services.CreateScope();
     }
 
     public Task DisposeAsync()
     {
-        Scope.Dispose();
+        Scope?.Dispose();
         return Task.CompletedTask;
     }
 }

@@ -21,4 +21,3 @@ global using DiscountModel = Discount.API.Models.Discount;
 global using DiscountProtoModel = Discount.Contracts.Protos.DiscountModel;
 global using Grpc.Core;
 global using DiscountServiceTests.IntegrationTests.Infrastructure;
-global using BuildingBlocks.Testing;

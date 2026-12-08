@@ -21,3 +21,4 @@ global using System.Text;
 global using Discount.Contracts.Protos;
 global using Discount.Contracts;
 global using Grpc.Core;
+global using BasketServiceTests.IntegrationTests.Infrastructure;

@@ -1,15 +1,9 @@
 ﻿namespace BasketServiceTests.IntegrationTests.Infrastructure;
 
-public class MockApp : WebApplicationFactory<Program>
+public class MockApp(string connectionDatabase) : WebApplicationFactory<Program>
 {
-    private readonly string _connectionDatabase;
-    public Mock<DiscountProtoService.DiscountProtoServiceClient> DiscountClientMock { get; private set; }
-
-    public MockApp(string connectionDatabase)
-    {
-        _connectionDatabase = connectionDatabase;
-        DiscountClientMock = new Mock<DiscountProtoService.DiscountProtoServiceClient>();
-    }
+    private readonly string _connectionDatabase = connectionDatabase;
+    public Mock<DiscountProtoService.DiscountProtoServiceClient> DiscountClientMock { get; private set; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

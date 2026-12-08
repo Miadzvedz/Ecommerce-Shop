@@ -1,12 +1,8 @@
 ﻿namespace CatalogServiceTests.IntegrationTests.Infrastructure;
 
-public class MockApp : WebApplicationFactory<Program>
+public class MockApp(string connectionDatabase) : WebApplicationFactory<Program>
 {
-    private readonly string _connectionDatabase;
-    public MockApp(string connectionDatabase)
-    {
-        _connectionDatabase = connectionDatabase;
-    }
+    private readonly string _connectionDatabase = connectionDatabase;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

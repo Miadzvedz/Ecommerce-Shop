@@ -1,12 +1,8 @@
 ﻿namespace DiscountServiceTests.IntegrationTests.Infrastructure;
 
-public class MockApp : WebApplicationFactory<Program>
+public class MockApp(SqliteConnection connection) : WebApplicationFactory<Program>
 {
-    private readonly SqliteConnection _connection;
-    public MockApp(SqliteConnection connection)
-    {
-        _connection = connection;
-    }
+    private readonly SqliteConnection _connection = connection;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
