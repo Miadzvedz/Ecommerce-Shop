@@ -23,7 +23,6 @@ public class DeleteDiscountTests(IntegrationFixture fixture) : IntegrationTest(f
         };
 
         //Act
-
         await DbContext.Discounts.AddAsync(discount);
         await DbContext.SaveChangesAsync();
 

@@ -39,7 +39,7 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
             Discounts.FirstOrDefaultAsync(c => c.ProductId == id, context.CancellationToken)
             ?? Models.Discount.NoDiscount(id);
 
-        logger.LogInformation($"Discount has been obtained for the Id: {discount.Id}");
+        logger.LogInformation("Discount has been obtained for the Id: {discount.Id}", discount.Id);
 
         return discount.Adapt<DiscountModel>();
     }
@@ -51,7 +51,7 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         Models.Discount discountFromDb = dbContext.Discounts.Add(discount).Entity;
         await dbContext.SaveChangesAsync(context.CancellationToken);
          
-        logger.LogInformation($"Discount is success created. ProductName : {discountFromDb.ProductName}");
+        logger.LogInformation("Discount is success created. ProductName: {ProductName}", discount.ProductName);
 
         var model = discountFromDb.Adapt<DiscountModel>();
 
@@ -70,15 +70,19 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         return new Empty();
     }
 
-    public override async Task<DiscountModel> UpdateDiscount(UpdateDiscountRequest request, ServerCallContext context)
+    public override async Task<Empty> UpdateDiscount(UpdateDiscountRequest request, ServerCallContext context)
     {
-        Models.Discount discount = request.Discount.Adapt<Models.Discount>();
+        DiscountModel discount = request.Discount;
 
-        Models.Discount discountFromDb = dbContext.Discounts.Update(discount).Entity;
-        await dbContext.SaveChangesAsync(context.CancellationToken);
+        await dbContext.Discounts.UpdateOrThrowAsync(x => x.Id == request.Discount.Id,
+            s => s
+            .SetProperty(x => x.ProductName, request.Discount.ProductName)
+            .SetProperty(x => x.Description, request.Discount.Description)
+            .SetProperty(x => x.MinimumQuantity, request.Discount.MinimumQuantity)
+            .SetProperty(x => x.Percentage, request.Discount.Percentage));
 
-        logger.LogInformation($"Discount is success updated. ProductName : {discountFromDb.ProductName}");
+        logger.LogInformation("Discount is success updated. ProductName: {ProductName}", discount.ProductName);
 
-        return discountFromDb.Adapt<DiscountModel>();
+        return new Empty();
     }
 }

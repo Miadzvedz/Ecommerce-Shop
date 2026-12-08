@@ -15,3 +15,4 @@ global using FluentValidation.Results;
 global using BuildingBlocks.Exceptions;
 global using System.Linq.Expressions;
 global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Query;
