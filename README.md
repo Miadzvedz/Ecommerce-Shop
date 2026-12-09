@@ -22,11 +22,11 @@ YARP (Yet Another Reverse Proxy) — это высокопроизводител
 - [CI/CD](#ci-cd)
 - [Главная схема](#main_diagram)
 - [BuildingBlocks](#building_blocks)
-- [Contracts](#contracts)
 - [Catalog](#catalog-service)
 - [Автотесты для Catalog](#catalog-service-tests)
 - [Basket](#basket-service)
 - [Автотесты для Basket](#basket-service-tests)
+- [Discount.Contracts](#discount-contracts)
 - [Discount](#discount-service)
 - [Автотесты для Discount](#discount-service-tests)
 
@@ -384,6 +384,39 @@ Carter — это легковесный фреймворк с открытым 
 
 Проверка конечных точек на соответствие ожидаемым статус-кодам.
 ![image](https://github.com/user-attachments/assets/3cb64d9e-f112-4ed9-9bce-dc6953e737a7)
+
+
+# <a id="discount-contracts">Discount.Contracts</a>
+[Discount.Contracts](https://github.com/Miadzvedz/Ecommerce-Shop/tree/main/src/Contracts/Discount.Contracts)
+
+Для сервисов через gRPC критически важно гарантировать, что клиент и сервер используют абсолютно идентичные структуры данных. 
+Чтобы избежать ручного дублирования .proto-файлов между проектами, контракт выносится в отдельную библиотеку классов, в моём случае — Discount.Contracts.
+
+### Как работает кодогенерация (GrpcServices="Both")
+В основе проекта лежит файл Protos\protobuf.proto, в котором на языке Protocol Buffers.
+Чтобы один и тот же проект мог обслуживать обе стороны (клиент и сервер), в файле конфигурации Discount.Contracts.csproj используется специальный атрибут кодогенератора Grpc.Tools:
+<ItemGroup>
+  <Protobuf Include="Protos\protobuf.proto" GrpcServices="Both" />
+</ItemGroup>
+Значение Both указывает компилятору сгенерировать при сборке сразу два набора C#-классов на основе одного контракта:
+1. Серверная часть (...Base) — абстрактный базовый класс сервиса с виртуальными методами.
+2. Клиентская часть (...Client) — готовый класс-заглушка (stub) для выполнения удалённых вызовов по сети.
+
+### Взаимодействие сервисов на практике
+Благодаря единой библиотеке Discount.Contracts микросервисы подключают её как обычную зависимость (Project Reference), но каждый использует свою часть сгенерированного кода:
+• На стороне сервера (Discount.API):
+Микросервис скидок выступает поставщиком данных. Он наследует свой gRPC-сервис от сгенерированного базового класса (...Base) и переопределяет (override) его методы, связывая сетевой контракт с реальной бизнес-логикой и базой данных.
+• На стороне клиента (Basket.API):
+Микросервис корзины выступает потребителем. Он регистрирует в контейнере зависимостей (DI) сгенерированный клиент (...Client), настраивает адрес сервера Discount.API и вызывает удалённые методы как обычные асинхронные C#-методы, не заботясь о сериализации в бинарный формат Protobuf и сетевом транспорте HTTP/2.
+
+### Дополнительные компоненты контракта
+Помимо самого .proto-файла, проект Discount.Contracts инкапсулирует вспомогательные абстракции:
+• Интерфейсы (Interfaces) — разделённые по принципу ISP (Interface Segregation Principle) контракты для работы со скидками (IDiscountReader, IDiscountCreator, IDiscountManagementClient и др.).
+• DTO-модели (DiscountDto.cs) — объекты передачи данных для внутреннего использования в бизнес-логике сервисов.
+
+### Итог
+Использование Discount.Contracts с параметром GrpcServices="Both" полностью исключает рассинхронизацию контрактов между Discount.API и Basket.API. 
+Любое изменение в protobuf.proto автоматически обновляет как серверные, так и клиентские классы при следующей сборке решения, обеспечивая строгую типизацию на этапе компиляции.
 
 
 # <a id="discount-service">Discount</a>
