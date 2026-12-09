@@ -1,5 +1,3 @@
-# See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
-
 # This stage is used when running from VS in fast mode (Default for Debug configuration)
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 USER root
@@ -18,6 +16,7 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /
 COPY ["src/Services/Discount/Discount.API.csproj", "src/Services/Discount/"]
 COPY ["src/BuildingBlocks/BuildingBlocks.csproj", "src/BuildingBlocks/"]
+COPY ["src/Contracts/Discount.Contracts/Discount.Contracts.csproj", "src/Contracts/Discount.Contracts/"]
 RUN dotnet restore "/src/Services/Discount/Discount.API.csproj"
 COPY . .
 WORKDIR "/src/Services/Discount"

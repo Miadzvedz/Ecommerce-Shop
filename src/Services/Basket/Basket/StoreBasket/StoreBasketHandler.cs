@@ -1,4 +1,6 @@
-﻿namespace Basket.API.Basket.StoreBasket;
+﻿using Discount.Contracts;
+
+namespace Basket.API.Basket.StoreBasket;
 
 public record StoreBasketCommand(ShoppingCart Cart) : ICommand<StoreBasketResult>;
 public record StoreBasketResult(Guid UserId);
@@ -24,7 +26,7 @@ public class StoreBasketCommandHandler : AbstractValidator<StoreBasketCommand>
 
 internal class StoreBasketHandler(
     IBasketRepository repository,
-    IDiscountClient discountClient,
+    IBatchDiscountReader discountClient,
     IDiscountCalculator discountCalculator) 
     : ICommandHandler<StoreBasketCommand, StoreBasketResult>
 {

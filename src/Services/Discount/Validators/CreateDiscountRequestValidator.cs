@@ -6,7 +6,13 @@ public class CreateDiscountRequestValidator : AbstractValidator<CreateDiscountRe
     {
         RuleFor(x => x.Discount.ProductId)
             .NotEmpty()
-            .WithMessage("ProductId cannot be empty.");
+            .WithMessage("ProductId cannot be empty.")
+            .Must(id => Guid.TryParse(id, out var parsed) && parsed != Guid.Empty)
+            .WithMessage("ProductId must be a valid non-empty GUID.");
+
+        RuleFor(x => x.Discount.ProductName)
+            .NotEmpty()
+            .WithMessage("ProductName cannot be empty.");
 
         RuleFor(x => x.Discount.Description)
             .NotEmpty()

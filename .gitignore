@@ -404,12 +404,11 @@ FodyWeavers.xsd
 .env
 .env.prod
 
-# SQLite temporary database files
-*.wal
-*.shm
-*-wal
-*-shm
-
-# SQLite database folder
+# SQLite databases
+*db
+*.db
+*.db-shm
+*.db-wal
+discountdb*
 discount_db/
 

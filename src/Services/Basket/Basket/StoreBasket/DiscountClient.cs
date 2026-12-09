@@ -1,6 +1,6 @@
 ﻿namespace Basket.API.Basket.StoreBasket;
 
-public class DiscountClient(DiscountProtoService.DiscountProtoServiceClient discountClient) : IDiscountClient
+public class DiscountClient(DiscountProtoService.DiscountProtoServiceClient discountClient) : IBatchDiscountReader
 {
     public async Task<List<DiscountDto>> GetDiscountsAsync(List<string> productIds, CancellationToken cancellationToken)
     {

@@ -10,14 +10,23 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
             .Select(Guid.Parse)
             .ToList();
 
-        List<Models.Discount> discounts = await dbContext.Discounts
+        List<Models.Discount> foundDiscounts = await dbContext.Discounts
             .Where(x => productGuids.Contains(x.ProductId))
             .ToListAsync(context.CancellationToken);
+
+        List<Models.Discount> discounts = productGuids
+            .Select(id => foundDiscounts
+            .FirstOrDefault(d => d.ProductId == id) ?? Models.Discount.NoDiscount(id))
+            .ToList();
 
         GetDiscountsResponse response = new GetDiscountsResponse();
         response.Discounts.AddRange(discounts.Adapt<List<DiscountModel>>());
 
-        logger.LogInformation("Found {Count} discounts in database", request.ProductIds.Count);
+        foreach (var discount in response.Discounts)
+        {
+            logger.LogInformation(
+                "Discount has been obtained for the Id: {Id}", discount.Id);
+        }
 
         return response;
     }
@@ -27,10 +36,10 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
         Guid id = Guid.Parse(request.ProductId);
 
         Models.Discount discount = await dbContext.
-            Discounts.FirstOrDefaultAsync(c => c.ProductId == id)
-            ?? Models.Discount.NoDiscount();
+            Discounts.FirstOrDefaultAsync(c => c.ProductId == id, context.CancellationToken)
+            ?? Models.Discount.NoDiscount(id);
 
-        logger.LogInformation($"Discount has been obtained for the Id: {discount.Id}, ProductName: {discount.ProductName}");
+        logger.LogInformation("Discount has been obtained for the Id: {discount.Id}", discount.Id);
 
         return discount.Adapt<DiscountModel>();
     }
@@ -39,48 +48,51 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
     {
         Models.Discount discount = request.Discount.Adapt<Models.Discount>();
 
+        await dbContext.Discounts.ThrowIfExistsAsync(
+            x => x.ProductId == discount.ProductId,
+            $"Discount with product_id: {discount.ProductId} already exist",
+            context.CancellationToken);
+
         Models.Discount discountFromDb = dbContext.Discounts.Add(discount).Entity;
-        await dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync(context.CancellationToken);
          
-        logger.LogInformation($"Discount is success created. ProductName : {discountFromDb.ProductName}");
+        logger.LogInformation("Discount is success created. ProductName: {ProductName}", discount.ProductName);
 
         var model = discountFromDb.Adapt<DiscountModel>();
 
         return model;      
     }
 
-    public override async Task<DeleteDiscountResponse> DeleteDiscount(DeleteDiscountRequest request, ServerCallContext context)
+    public override async Task<Empty> DeleteDiscount(DeleteDiscountRequest request, ServerCallContext context)
     {
-        Guid id = Guid.Parse(request.ProductId);
+        Guid parsedId = Guid.Parse(request.ProductId);
 
-        Models.Discount? discount = await dbContext.Discounts.FirstOrDefaultAsync(c => c.ProductId == id);
+        await dbContext.Discounts.DeleteOrThrowAsync(x => x.ProductId == parsedId,
+            $"Discount with product_id: {request.ProductId} no found",
+            context.CancellationToken);
 
-        if (discount is null)
-        {
-            logger.LogInformation("Discount with Id: {ID} is not found.", request.ProductId);
+        await dbContext.SaveChangesAsync(context.CancellationToken);
 
-            return new DeleteDiscountResponse { Success = false };
-        }
+        logger.LogInformation("Discount is successfully deleted. ProductName : {productName}", request.ProductId);
 
-        dbContext.Discounts.Remove(discount);
-        bool isSuccess = await dbContext.SaveChangesAsync() > 0;
-
-        logger.LogInformation("Discount is {status} deleted. ProductName : {productName}",
-            isSuccess ? "successfully" : "unsuccessfully",
-            request.ProductId);
-
-        return new DeleteDiscountResponse { Success = isSuccess };
+        return new Empty();
     }
 
-    public override async Task<DiscountModel> UpdateDiscount(UpdateDiscountRequest request, ServerCallContext context)
+    public override async Task<Empty> UpdateDiscount(UpdateDiscountRequest request, ServerCallContext context)
     {
-        Models.Discount discount = request.Discount.Adapt<Models.Discount>();
+        Guid parsedId = Guid.Parse(request.Discount.ProductId);
 
-        Models.Discount discountFromDb = dbContext.Discounts.Update(discount).Entity;
-        await dbContext.SaveChangesAsync();
+        await dbContext.Discounts.UpdateOrThrowAsync(x => x.ProductId == parsedId,
+            s => s
+            .SetProperty(x => x.ProductName, request.Discount.ProductName)
+            .SetProperty(x => x.Description, request.Discount.Description)
+            .SetProperty(x => x.MinimumQuantity, request.Discount.MinimumQuantity)
+            .SetProperty(x => x.Percentage, request.Discount.Percentage),
+            $"Discount with product_id: {request.Discount.ProductId} no found",
+            context.CancellationToken);
 
-        logger.LogInformation($"Discount is success updated. ProductName : {discountFromDb.ProductName}");
+        logger.LogInformation("Discount is success updated. ProductName: {ProductName}", request.Discount.ProductName);
 
-        return discountFromDb.Adapt<DiscountModel>();
+        return new Empty();
     }
 }

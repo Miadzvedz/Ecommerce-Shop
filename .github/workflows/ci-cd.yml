@@ -40,12 +40,15 @@ jobs:
             - 'src/Services/Catalog/**'
             - 'tests/CatalogServiceTests/**'
           basket:
+            - 'src/Contracts/Discount.Contracts/**'
             - 'src/BuildingBlocks/**'
             - 'src/Services/Basket/**'
             - 'tests/BasketServiceTests/**'
           discount:
+            - 'src/Contracts/Discount.Contracts/**'
             - 'src/BuildingBlocks/**'
             - 'src/Services/Discount/**'
+            - 'tests/DiscountServiceTests/**'
 
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@v4
@@ -87,6 +90,10 @@ jobs:
       if: steps.filter.outputs.discount == 'true'
       run: dotnet build src/Services/Discount/Discount.API.csproj --no-restore --configuration Release
 
+    - name: Run Discount Tests 
+      if: steps.filter.outputs.discount == 'true'
+      run: dotnet test tests/DiscountServiceTests/DiscountServiceTests.csproj --no-restore --configuration Release
+
 
   # === STAGE 2: CI (Docker Build & Push) ===
   deploy-images:
@@ -107,9 +114,11 @@ jobs:
             - 'src/BuildingBlocks/**'
             - 'src/Services/Catalog/**'
           basket:
+            - 'src/Contracts/Discount.Contracts/**'
             - 'src/BuildingBlocks/**'
             - 'src/Services/Basket/**'
           discount:
+            - 'src/Contracts/Discount.Contracts/**'
             - 'src/BuildingBlocks/**'
             - 'src/Services/Discount/**'
 

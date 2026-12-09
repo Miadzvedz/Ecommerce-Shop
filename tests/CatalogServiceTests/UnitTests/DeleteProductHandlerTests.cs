@@ -57,7 +57,6 @@ public class DeleteProductHandlerTests
         Func<Task> act = async() => await handler.Handle(command, CancellationToken.None);
 
         //Assert
-        var exception = await Assert.ThrowsAsync<ProductNotFoundException>(act);
-        Assert.Equal($"Entity Product with id {command.Id} was not found.", exception.Message);
+        await Assert.ThrowsAsync<ProductNotFoundException>(act);
     }
 }

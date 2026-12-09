@@ -12,6 +12,7 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /
 COPY ["src/Services/Basket/Basket.API.csproj", "src/Services/Basket/"]
 COPY ["src/BuildingBlocks/BuildingBlocks.csproj", "src/BuildingBlocks/"]
+COPY ["src/Contracts/Discount.Contracts/Discount.Contracts.csproj", "src/Contracts/Discount.Contracts/"]
 RUN dotnet restore "./src/Services/Basket/Basket.API.csproj"
 COPY . .
 WORKDIR "/src/Services/Basket"
