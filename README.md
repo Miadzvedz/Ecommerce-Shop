@@ -22,11 +22,13 @@ YARP (Yet Another Reverse Proxy) — это высокопроизводител
 - [CI/CD](#ci-cd)
 - [Главная схема](#main_diagram)
 - [BuildingBlocks](#building_blocks)
+- [Contracts](#contracts)
 - [Catalog](#catalog-service)
 - [Автотесты для Catalog](#catalog-service-tests)
 - [Basket](#basket-service)
 - [Автотесты для Basket](#basket-service-tests)
 - [Discount](#discount-service)
+- [Автотесты для Discount](#discount-service-tests)
 
 
 # <a id="ci-cd">CI/CD</a> 
