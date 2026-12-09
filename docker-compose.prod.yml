@@ -51,7 +51,7 @@ services:
     image: redis
     command: redis-server --requirepass ${REDIS_PASSWORD}
     restart: always
-  healthcheck:
+    healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 5s
       timeout: 3s
