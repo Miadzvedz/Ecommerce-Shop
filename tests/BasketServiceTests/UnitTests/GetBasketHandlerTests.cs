@@ -37,7 +37,7 @@ public class GetBasketHandlerTests
     {
         // Arrange
         var query = new GetBasketQuery(Guid.NewGuid());
-        ShoppingCart result = null;
+        ShoppingCart? result = null;
 
         _repositoryMock.Setup(x => x.GetBasket(
                 It.IsAny<Guid>(),
