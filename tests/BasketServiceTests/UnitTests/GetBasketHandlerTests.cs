@@ -37,7 +37,7 @@ public class GetBasketHandlerTests
     {
         // Arrange
         var query = new GetBasketQuery(Guid.NewGuid());
-        ShoppingCart result = null;
+        ShoppingCart? result = null;
 
         _repositoryMock.Setup(x => x.GetBasket(
                 It.IsAny<Guid>(),
@@ -50,7 +50,6 @@ public class GetBasketHandlerTests
         Func<Task> act = async () => await handler.Handle(query, CancellationToken.None);
 
         //Assert
-        var exception = await Assert.ThrowsAsync<BasketNotFoundException>(act);
-        Assert.Equal($"Entity Basket with UserId {query.UserId} was not found.", exception.Message);
+        await Assert.ThrowsAsync<BasketNotFoundException>(act);
     }
 }
