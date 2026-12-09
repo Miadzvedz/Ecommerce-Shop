@@ -20,6 +20,14 @@ public class GrpcExceptionInterceptor(IServiceProvider serviceProvider, ILogger<
 
             throw;
         }
+        catch (AlreadyExistException ex)
+        {
+            logger.LogWarning(ex,
+                "Resource already exist. Method: {Method}",
+                context.Method);
+
+            throw new RpcException(new Status(StatusCode.AlreadyExists, ex.Message));
+        }
         catch (NotFoundException ex)
         {
             logger.LogWarning(ex,

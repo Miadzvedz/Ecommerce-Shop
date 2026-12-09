@@ -74,4 +74,47 @@ public class CreateDiscountTests(IntegrationFixture fixture) : IntegrationTest(f
         //Assert
         Assert.Equal(StatusCode.InvalidArgument, exception.StatusCode);
     }
+
+
+    [Fact]
+    public async Task CreateDiscount_ReturnsStatusAlreadyExists_WhenDiscountAlreadyExists()
+    {
+        //Arrange
+        Guid productId = Guid.NewGuid();
+
+        var discount = new DiscountModel()
+        {
+            ProductId = productId,
+            ProductName = "LTD M300FM",
+            Description = "My Guitar",
+            Percentage = 3,
+            MinimumQuantity = 1
+        };
+
+        await DbContext.Discounts.AddAsync(discount);
+        await DbContext.SaveChangesAsync();
+
+        var discountCopy = new DiscountProtoModel
+        {
+            ProductId = productId.ToString(),
+            ProductName = "LTD M300FM",
+            Description = "My Guitar",
+            Percentage = 3,
+            MinimumQuantity = 1
+        };
+
+        CreateDiscountRequest request = new CreateDiscountRequest()
+        {
+            Discount = discountCopy
+        };
+
+        //Act
+        var exception = await Assert.ThrowsAsync<RpcException>(async () =>
+        {
+            await Client.CreateDiscountAsync(request);
+        });
+
+        //Assert
+        Assert.Equal(StatusCode.AlreadyExists, exception.StatusCode);
+    }
 }

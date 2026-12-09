@@ -48,6 +48,11 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
     {
         Models.Discount discount = request.Discount.Adapt<Models.Discount>();
 
+        await dbContext.Discounts.ThrowIfExistsAsync(
+            x => x.ProductId == discount.ProductId,
+            $"Discount with product_id: {discount.ProductId} already exist",
+            context.CancellationToken);
+
         Models.Discount discountFromDb = dbContext.Discounts.Add(discount).Entity;
         await dbContext.SaveChangesAsync(context.CancellationToken);
          
@@ -60,9 +65,12 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
 
     public override async Task<Empty> DeleteDiscount(DeleteDiscountRequest request, ServerCallContext context)
     {
-        Guid id = Guid.Parse(request.ProductId);
+        Guid parsedId = Guid.Parse(request.ProductId);
 
-        await dbContext.Discounts.DeleteOrThrowAsync(x => x.ProductId == id, context.CancellationToken);
+        await dbContext.Discounts.DeleteOrThrowAsync(x => x.ProductId == parsedId,
+            $"Discount with product_id: {request.ProductId} no found",
+            context.CancellationToken);
+
         await dbContext.SaveChangesAsync(context.CancellationToken);
 
         logger.LogInformation("Discount is successfully deleted. ProductName : {productName}", request.ProductId);
@@ -72,16 +80,18 @@ public class DiscountService(DiscountContext dbContext, ILogger<DiscountService>
 
     public override async Task<Empty> UpdateDiscount(UpdateDiscountRequest request, ServerCallContext context)
     {
-        DiscountModel discount = request.Discount;
+        Guid parsedId = Guid.Parse(request.Discount.ProductId);
 
-        await dbContext.Discounts.UpdateOrThrowAsync(x => x.Id == request.Discount.Id,
+        await dbContext.Discounts.UpdateOrThrowAsync(x => x.ProductId == parsedId,
             s => s
             .SetProperty(x => x.ProductName, request.Discount.ProductName)
             .SetProperty(x => x.Description, request.Discount.Description)
             .SetProperty(x => x.MinimumQuantity, request.Discount.MinimumQuantity)
-            .SetProperty(x => x.Percentage, request.Discount.Percentage));
+            .SetProperty(x => x.Percentage, request.Discount.Percentage),
+            $"Discount with product_id: {request.Discount.ProductId} no found",
+            context.CancellationToken);
 
-        logger.LogInformation("Discount is success updated. ProductName: {ProductName}", discount.ProductName);
+        logger.LogInformation("Discount is success updated. ProductName: {ProductName}", request.Discount.ProductName);
 
         return new Empty();
     }
