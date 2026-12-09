@@ -16,7 +16,7 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /
 COPY ["src/Services/Discount/Discount.API.csproj", "src/Services/Discount/"]
 COPY ["src/BuildingBlocks/BuildingBlocks.csproj", "src/BuildingBlocks/"]
-COPY ["src/Contracts/Discount.Contracts.csproj", "src/Contracts/"]
+COPY ["src/Contracts/Discount.Contracts/Discount.Contracts.csproj", "src/Contracts/Discount.Contracts/"]
 RUN dotnet restore "/src/Services/Discount/Discount.API.csproj"
 COPY . .
 WORKDIR "/src/Services/Discount"

@@ -9,11 +9,7 @@ public class IntegrationFixture : IAsyncLifetime
 
     public IntegrationFixture()
     {
-        _postgreSqlContainer = new PostgreSqlBuilder("postgres:15.1")
-            .WithDatabase("catalog_marten_test")
-            .WithUsername("postgres")
-            .WithPassword("postgres")
-            .Build();
+        _postgreSqlContainer = new PostgreSqlBuilder("postgres:15.1").Build();
     }
 
     public async Task InitializeAsync()
