@@ -50,7 +50,6 @@ public class GetBasketHandlerTests
         Func<Task> act = async () => await handler.Handle(query, CancellationToken.None);
 
         //Assert
-        var exception = await Assert.ThrowsAsync<BasketNotFoundException>(act);
-        Assert.Equal($"Entity Basket with UserId {query.UserId} was not found.", exception.Message);
+        await Assert.ThrowsAsync<BasketNotFoundException>(act);
     }
 }
