@@ -47,6 +47,14 @@ YARP (Yet Another Reverse Proxy) — это высокопроизводител
 Чтобы готовые образы применялись для локального Docker, требовалось установить GitHub Actions Runner. 
 Он работает как сервис на локальном компьютере в фоновом режиме и постоянно прослушивает команды со стороны GitHub посредством веб-сокетов (отправка логов на сервер) и по технологии Long Polling (ожидание задач).
 
+Поднимал в ручную локально при разработке.
+<img width="1527" height="315" alt="Screenshot_15" src="https://github.com/user-attachments/assets/b13b058c-877a-4ea3-a13d-55769936af61" />
+
+Развёрнутое приложение автоматизировано с помощью GitHub Actions и локального Self-hosted Runner
+<img width="1529" height="285" alt="Screenshot_14" src="https://github.com/user-attachments/assets/13368539-9efa-40c4-808c-b81a515d4f97" />
+
+
+
 # <a id="main_diagram">Главная схема</a> 
 
 ### Маршрутизация
