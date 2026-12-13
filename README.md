@@ -527,3 +527,27 @@ gRPC в ASP.NET Core — это высокопроизводительный ф�
 обеспечивая мгновенный отклик на операции чтения скидок.
 
 
+# <a id="discount-service-tests">Discount Service Tests</a>
+[DiscountServiceTests](https://github.com/Miadzvedz/Ecommerce-Shop/tree/main/tests/DiscountServiceTests)
+
+### Интеграционные тесты
+Для интеграционного тестирования я использую следующие пакеты NuGet:
+ - [xUnit](https://www.nuget.org/packages/xunit)
+ - [FluentAssertions](https://www.nuget.org/packages/FluentAssertions.AspNetCore.Mvc)
+ - [Microsoft.AspNetCore.Mvc.Testing](https://www.nuget.org/packages/Microsoft.AspNetCore.Mvc.Testing)
+ - [Microsoft.Data.Sqlite](https://www.nuget.org/packages/Microsoft.Data.Sqlite/9.0.23)
+
+В качестве БД для интеграционных тестов выбран SQLite In-Memory: тесты проходят мгновенно, а для их запуска не нужно разворачивать отдельный сервер базы данных.
+
+**Что покрыто тестами (CRUD-операции gRPC-сервиса):**
+* Позитивные сценарии (`OK`): создание, обновление, удаление, а также получение одной модели и списка моделей.
+* Обработка отсутствующих данных (`NotFound`): попытки получить, обновить или удалить несуществующую модель, а также запрос пустого списка.
+* Валидация входных данных (`InvalidArgument`): проверка работы валидаторов при передаче некорректных параметров на создание и обновление.
+
+<img width="1208" height="781" alt="Screenshot_12" src="https://github.com/user-attachments/assets/f4cebb69-ffa7-4ba9-9a6d-8f86c8a63a49" />
+
+
+
+
+
+
